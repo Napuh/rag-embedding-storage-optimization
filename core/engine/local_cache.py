@@ -114,8 +114,9 @@ class LocalFileCache:
             collection_path.mkdir(exist_ok=True, parents=True)
             
             # Save embeddings to temporary file first (atomic write)
-            # Note: np.savez_compressed will add .npz automatically to the path
-            np.savez_compressed(str(temp_embeddings_base), **data_dict)
+            # Note: np.savez will add .npz automatically to the path
+            # Using uncompressed format for speed (disk is cheap, time is not)
+            np.savez(str(temp_embeddings_base), **data_dict)
             
             # The actual file created by NumPy is temp_embeddings_base + '.npz'
             actual_temp_file = Path(str(temp_embeddings_base) + '.npz')
