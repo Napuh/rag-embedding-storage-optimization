@@ -58,12 +58,36 @@ Python repository to reproduce the experiments:
 HF_DATASETS_TRUST_REMOTE_CODE=1 python run_experiments.py --config configs/experiment.yml
 ```
 
-With the default configuration, the experiment uses an in-memory cache to avoid re-computing unnecesary embeddings. If you wish to use a persistent cache, spin up a qDrant instance via Docker:
+With the default configuration, the experiment uses an in-memory cache to avoid re-computing unnecesary embeddings. 
+
+### Persistent Cache Options
+
+You have two options for persistent caching:
+
+#### 1. Local File Cache (Recommended for portability)
+
+Use local file-based cache to store embeddings in `embeddings_cache/` directory. This allows you to generate embeddings on one machine and evaluate on another:
+
+```bash
+HF_DATASETS_TRUST_REMOTE_CODE=1 python run_experiments.py \
+  --config configs/experiment.yml \
+  --cache-type local \
+  --cache-location embeddings_cache
+```
+
+The embeddings will be stored in `embeddings_cache/<model_name>/<collection_name>/` as compressed NumPy files (NPZ format) preserving float32 precision without quality loss.
+
+#### 2. Qdrant Vector Database
+
+Alternatively, spin up a Qdrant instance via Docker:
 
 ```bash
 docker compose up -d
 
-HF_DATASETS_TRUST_REMOTE_CODE=1 python run_experiments.py --config configs/experiment.yml --cache-location localhost:6333
+HF_DATASETS_TRUST_REMOTE_CODE=1 python run_experiments.py \
+  --config configs/experiment.yml \
+  --cache-type qdrant \
+  --cache-location localhost:6333
 ```
 
 You can use `download_datasets.py` to download the required datasets from HuggingFace and avoid download times when running the evaluation script:

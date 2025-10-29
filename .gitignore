@@ -1,6 +1,7 @@
 __pycache__/
 results**/
 saved_models/
+embeddings_cache/
 .DS_Store
 .env
 .venv

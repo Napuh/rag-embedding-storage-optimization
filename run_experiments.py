@@ -45,13 +45,18 @@ def run_experiments(
     output_dir: str = "",
     rerun_existing: bool = False,
     cache_location: str = ":memory:",
+    cache_type: str = "qdrant",
 ) -> Dict[str, Any]:
 
     if not output_dir:
         output_dir = f"results/{model_name}"
 
     results = {}
-    model = EmbeddingEngine(model_name=model_name, cache_location=cache_location)
+    model = EmbeddingEngine(
+        model_name=model_name, 
+        cache_location=cache_location,
+        cache_type=cache_type
+    )
 
     # Precompute calibration embeddings
     precompute_calibration_embeddings(model, experiment_configs, batch_size)
@@ -129,6 +134,10 @@ def run_experiments(
                 model_name,
                 tasks
             )
+            
+            # Flush cache after each benchmark to avoid losing data on interruption
+            if hasattr(model.cache_client, 'flush_all'):
+                model.cache_client.flush_all()
 
     return results
 
@@ -143,7 +152,17 @@ if __name__ == "__main__":
         help="Path to config file",
     )
     parser.add_argument(
-        "--cache-location", type=str, default=":memory:", help="Cache location"
+        "--cache-location", 
+        type=str, 
+        default=":memory:", 
+        help="Cache location. For local cache: base directory (default: 'embeddings_cache'). For qdrant: server address (e.g., 'localhost:6333')"
+    )
+    parser.add_argument(
+        "--cache-type", 
+        type=str, 
+        default="qdrant", 
+        choices=["qdrant", "local"],
+        help="Type of cache: 'qdrant' for Qdrant vector database or 'local' for local file cache"
     )
     parser.add_argument(
         "--batch-size", type=int, default=32, help="Batch size for encoding"
@@ -161,6 +180,8 @@ if __name__ == "__main__":
         tasks=config["tasks"],
         experiment_configs=experiment_configs,
         cache_location=args.cache_location,
+        cache_type=args.cache_type,
         batch_size=args.batch_size,
         rerun_existing=args.rerun_existing,
+        output_dir="results_cache_test2",
     )
